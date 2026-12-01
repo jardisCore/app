@@ -10,6 +10,7 @@ use JardisCore\App\Tests\Support\DomainResponse;
 use JardisCore\App\Tests\Support\FixedResponseHandler;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Tests for ResolveRouteHandler (E4/E6): turns a Route's raw
@@ -60,5 +61,24 @@ final class ResolveRouteHandlerTest extends TestCase
         $response = $wrapped->handle($factory->createServerRequest('GET', '/x'));
 
         $this->assertSame($expected, $response);
+    }
+
+    public function testPublishStepGetsTheResultAndTheRequestOfTheHandlerBeforeTheMapping(): void
+    {
+        $factory = new Psr17Factory();
+        $answer = new DomainResponse(status: 201);
+        $seen = [];
+        $resolve = new ResolveRouteHandler(
+            (new ResolveResponse($factory, $factory))->__invoke(...),
+            static function (mixed $result, ServerRequestInterface $request) use (&$seen): void {
+                $seen[] = [$result, $request];
+            },
+        );
+        $request = $factory->createServerRequest('POST', '/x');
+
+        $response = $resolve(static fn () => $answer)->handle($request);
+
+        $this->assertSame(201, $response->getStatusCode());
+        $this->assertSame([[$answer, $request]], $seen);
     }
 }

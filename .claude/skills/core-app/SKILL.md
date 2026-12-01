@@ -94,6 +94,7 @@ from the domain manifest); this package scans no directories and knows no classe
 - A route handler must return `DomainResponseInterface` or a PSR-7 `ResponseInterface` — anything else throws
   `UnresolvableHandlerResult`, which propagates to the generic 500 boundary (E6/E8).
 - `AppConfig` never reads ENV itself — the bootstrap layer always injects `debug` and `knownVersions` explicitly (E11).
+- Domain events leave only through `PublishDomainEventsOfAnswer` (since 3.8.0): after a successful `DomainResponseInterface` of a route Closure, before the mapping, to `kernel->messaging()` under `AppConfig::$domainEventTopic` (`null` = off); HTTP and `SignedInRun` share it via `App::handle()`. Never put events into the envelope or into `ResolveResponse`.
 - PSR-17 factories are received as interfaces only; `Nyholm\Psr7\Factory\Psr17Factory` is `App`'s own
   swappable-by-injection default, never hardwired inside handler/business code (E12-symmetric).
 - Request-body size limits, Trusted-Proxy/`X-Forwarded-*`, and `display_errors=Off` are deliberately **not**
