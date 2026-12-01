@@ -61,7 +61,7 @@ a literal `%`).
 cases: **empty raw body**, **JSON syntax error** (`JSON_THROW_ON_ERROR`), or a **decoded value that is not an
 array** (scalar/`null` JSON). Raw-Body-Invariante: rewinds the body stream before and after reading, so the
 same request's raw body can be read again afterwards (webhook-HMAC use case) and calling the parser twice is
-idempotent. The decoded array goes on to the request mapper of `jardissupport/response` ^3.0 || ^4.0 (`Handler\Request\Read*` with an `Accept\*` closure, `Handler\Answer\AnswerInvalidRequest` -> 400; skill `support-response`) - no longer part of this package (2.0.0).
+idempotent. The decoded array goes on to the request mapper of `jardissupport/response` ^4.6 (`Handler\Request\Read*` with an `Accept\*` closure, `Handler\Answer\AnswerInvalidRequest` -> 400; skill `support-response`) - no longer part of this package (2.0.0).
 
 ## X-JARDIS-VERSION — the class-version contract
 `App` reads the request header `X-Jardis-Version` ONCE (`Handler\Request\ResolveVersion`, called by `DispatchAndRespond`
@@ -100,13 +100,13 @@ from the domain manifest); this package scans no directories and knows no classe
 - Request-body size limits, Trusted-Proxy/`X-Forwarded-*`, and `display_errors=Off` are deliberately **not**
   solved by this package (N1) — named responsibilities of the surrounding webserver/FPM/proxy infrastructure.
 - Typed coercion of path/query/body parameters and the 400 for a bad request are NOT in this package (since 2.0.0): the request mapper
-  lives in `jardissupport/response` ^3.0 (skill `support-response`); business validation is `jardissupport/validation` / a Rule.
+  lives in `jardissupport/response` ^4.6 (skill `support-response`); business validation is `jardissupport/validation` / a Rule.
 
 ## DEPENDENCIES
 ```
 jardiscore/kernel            ^2.0
-jardissupport/contracts      ^2.22
-jardissupport/response       ^3.0 || ^4.0
+jardissupport/contracts      ^2.23
+jardissupport/response       ^4.6
 jardissupport/factory        ^1.0
 nikic/fast-route             ^1.3
 nyholm/psr7                  ^1.8

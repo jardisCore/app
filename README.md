@@ -185,7 +185,7 @@ return (new AnswerUnsupportedRequest())(['lines', 'meta']);                     
 ```
 
 **Request mapper (type check of path, query and body values, the one 400 for a bad request)** moved to
-`jardissupport/response` ^3.0 || ^4.0 (`JardisSupport\Response\Handler\Request\*`, `...\Request\Accept\*`,
+`jardissupport/response` ^4.6 (`JardisSupport\Response\Handler\Request\*`, `...\Request\Accept\*`,
 `JardisSupport\Response\Handler\Answer\AnswerInvalidRequest`); see its README. Mapping alt -> neu: `CHANGELOG.md` `[2.0.0]`.
 
 ## Examples
@@ -205,8 +205,8 @@ return (new AnswerUnsupportedRequest())(['lines', 'meta']);                     
 
 - PHP `>=8.3`
 - `jardiscore/kernel ^2.0`
-- `jardissupport/contracts ^2.22`
-- `jardissupport/response ^3.0 || ^4.0`
+- `jardissupport/contracts ^2.23`
+- `jardissupport/response ^4.6`
 
 ## Related Packages
 
