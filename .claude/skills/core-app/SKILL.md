@@ -61,7 +61,7 @@ a literal `%`).
 cases: **empty raw body**, **JSON syntax error** (`JSON_THROW_ON_ERROR`), or a **decoded value that is not an
 array** (scalar/`null` JSON). Raw-Body-Invariante: rewinds the body stream before and after reading, so the
 same request's raw body can be read again afterwards (webhook-HMAC use case) and calling the parser twice is
-idempotent. The decoded array goes on to the request mapper of `jardissupport/response` ^3.0 || ^4.0 (`Handler\Request\Read*` with an `Accept\*` closure, `Handler\Answer\AnswerInvalidRequest` -> 400; skill `support-response`) - no longer part of this package (2.0.0).
+idempotent. The decoded array goes on to the request mapper of `jardissupport/response` ^4.6 (`Handler\Request\Read*` with an `Accept\*` closure, `Handler\Answer\AnswerInvalidRequest` -> 400; skill `support-response`) - no longer part of this package (2.0.0).
 
 ## X-JARDIS-VERSION — the class-version contract
 `App` reads the request header `X-Jardis-Version` ONCE (`Handler\Request\ResolveVersion`, called by `DispatchAndRespond`
@@ -94,18 +94,19 @@ from the domain manifest); this package scans no directories and knows no classe
 - A route handler must return `DomainResponseInterface` or a PSR-7 `ResponseInterface` — anything else throws
   `UnresolvableHandlerResult`, which propagates to the generic 500 boundary (E6/E8).
 - `AppConfig` never reads ENV itself — the bootstrap layer always injects `debug` and `knownVersions` explicitly (E11).
+- Domain events leave only through `PublishDomainEventsOfAnswer` (since 3.8.0): after a successful `DomainResponseInterface` of a route Closure, before the mapping, to `kernel->messaging()` under `AppConfig::$domainEventTopic` (`null` = off); HTTP and `SignedInRun` share it via `App::handle()`. Never put events into the envelope or into `ResolveResponse`.
 - PSR-17 factories are received as interfaces only; `Nyholm\Psr7\Factory\Psr17Factory` is `App`'s own
   swappable-by-injection default, never hardwired inside handler/business code (E12-symmetric).
 - Request-body size limits, Trusted-Proxy/`X-Forwarded-*`, and `display_errors=Off` are deliberately **not**
   solved by this package (N1) — named responsibilities of the surrounding webserver/FPM/proxy infrastructure.
 - Typed coercion of path/query/body parameters and the 400 for a bad request are NOT in this package (since 2.0.0): the request mapper
-  lives in `jardissupport/response` ^3.0 (skill `support-response`); business validation is `jardissupport/validation` / a Rule.
+  lives in `jardissupport/response` ^4.6 (skill `support-response`); business validation is `jardissupport/validation` / a Rule.
 
 ## DEPENDENCIES
 ```
 jardiscore/kernel            ^2.0
-jardissupport/contracts      ^2.22
-jardissupport/response       ^3.0 || ^4.0
+jardissupport/contracts      ^2.23
+jardissupport/response       ^4.6
 jardissupport/factory        ^1.0
 nikic/fast-route             ^1.3
 nyholm/psr7                  ^1.8

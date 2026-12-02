@@ -35,4 +35,14 @@ final class AppConfigTest extends TestCase
     {
         $this->assertTrue((new AppConfig(requireSessionGuard: true))->requireSessionGuard);
     }
+
+    public function testDomainEventTopicDefaultsToNull(): void
+    {
+        $this->assertNull((new AppConfig())->domainEventTopic);
+    }
+
+    public function testCarriesInjectedDomainEventTopic(): void
+    {
+        $this->assertSame('domain-events', (new AppConfig(domainEventTopic: 'domain-events'))->domainEventTopic);
+    }
 }
