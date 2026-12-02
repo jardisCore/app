@@ -24,7 +24,7 @@ Reference: `jardissupport/contracts` → `docs/response-envelope.md`. `ResponseS
   `BuildErrorResponse`'s 5th (`allowedMethods`) parameter.
 - **422 (`RuleViolation`)** — `getData()` is serialized completely unchanged under `data`; for a Rules-Layer
   violation this is typically `{rule, messageKey, context}`, but the mapper performs no reshaping.
-- `getEvents()` is deliberately NOT part of the client-facing envelope — only 4 top-level keys ever appear.
+- `getEvents()` is deliberately NOT part of the client-facing envelope — only 4 top-level keys ever appear. The domain events of a successful answer go to the queue instead when `AppConfig::$domainEventTopic` is set (`Handler\Response\PublishDomainEventsOfAnswer`, since 3.8.0), never into the body.
 
 ## ERROR CONTRACT — `HandleThrowable`
 - `Exception\InvalidJsonBody` → 400, envelope `errors.message` = the exception's own (non-sensitive) message.

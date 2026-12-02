@@ -13,6 +13,7 @@ use JardisCore\App\Handler\Request\CreateServerRequest;
 use JardisCore\App\Handler\Request\ResolveVersion;
 use JardisCore\App\Handler\Response\BuildErrorResponse;
 use JardisCore\App\Handler\Response\EmitResponse;
+use JardisCore\App\Handler\Response\PublishDomainEventsOfAnswer;
 use JardisCore\App\Handler\Response\ResolveResponse;
 use JardisCore\App\Handler\Routing\ApplyRouteAttributes;
 use JardisCore\App\Handler\Routing\DispatchAndRespond;
@@ -42,7 +43,11 @@ use Psr\Http\Message\UriFactoryInterface;
  * (dispatch -> 404/405 boundary responses, or Found -> path-attributes
  * (F8a) -> `X-Jardis-Version` (attribute `jardisVersion`, 400 if invalid) ->
  * middleware pipeline (F3/E9) -> route handler, auto-mapped via
- * `ResolveRouteHandler`/`ResolveResponse`, E6).
+ * `ResolveRouteHandler`/`ResolveResponse`, E6). Between the route handler
+ * and the mapping, `PublishDomainEventsOfAnswer` hands the domain events of a
+ * successful answer to `kernel->messaging()` under
+ * `AppConfig::$domainEventTopic` (`null` = nothing handed over); every door
+ * call through `handle()` - HTTP or `SignedInRun` - takes this one step.
  *
  * `run(): void` is the one impure entry point: build the request from the
  * SAPI globals (`CreateServerRequest`, E12), `handle()` it, `EmitResponse`
@@ -83,11 +88,16 @@ final class App
 
         $router = new Router($routes->routes());
         $resolveResponse = (new ResolveResponse($responseFactory, $streamFactory))->__invoke(...);
+        $publishDomainEvents = (new PublishDomainEventsOfAnswer(
+            $kernel->messaging(),
+            $config->domainEventTopic,
+            $kernel->logger(),
+        ))->__invoke(...);
 
         $this->dispatchAndRespond = (new DispatchAndRespond(
             $router,
             (new ApplyRouteAttributes())->__invoke(...),
-            (new ResolveRouteHandler($resolveResponse))->__invoke(...),
+            (new ResolveRouteHandler($resolveResponse, $publishDomainEvents))->__invoke(...),
             (new RunMiddlewarePipeline())->__invoke(...),
             (new BuildErrorResponse($responseFactory, $streamFactory))->__invoke(...),
             (new ResolveVersion($config->knownVersions))->__invoke(...),
